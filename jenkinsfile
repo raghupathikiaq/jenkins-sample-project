@@ -1,0 +1,24 @@
+pipeline {
+    agent any
+    
+    stages {
+        stage('Clone Repo') {
+            steps {
+                git "https://github.com/raghupathikiaq/jenkins-sample-project.git"
+            }
+        }
+        stage('Build Docker Image') {
+            steps {
+                sh "docker build -t jenkins-nginx-app ."
+            }
+        }
+        stage('Deploy App') {
+            steps {
+                sh '''
+                docker rm -f nginx-app || true
+                docker run -d -p 8081:80 --name nginx-app jenkins-nginx-app
+                '''
+            }
+        }
+    }
+}
